@@ -1,0 +1,13 @@
+[Unit]
+Description=FastAPI Portfolio Application
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/home/ubuntu/fastapi-portfolio
+Environment="PATH=/home/ubuntu/fastapi-portfolio/venv/bin"
+ExecStart=/home/ubuntu/fastapi-portfolio/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

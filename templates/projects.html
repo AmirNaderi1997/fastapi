@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="projects-section">
+    <h1>My Projects</h1>
+    <div class="projects-grid">
+        <!-- Project 1: Crypto Scraper -->
+        <article class="project-card">
+            <h2>Crypto Currency Scraper</h2>
+            <p>A real-time scraper for crypto prices including a dashboard.</p>
+            <div class="tech-stack">
+                <span>Python</span> <span>FastAPI</span> <span>BS4</span>
+            </div>
+            <a href="/projects/crypto" class="btn">View Dashboard</a>
+        </article>
+
+        <!-- Project 2: Anti-ban Web Scraper -->
+        <article class="project-card">
+            <h2>Intellegence Anti-ban Web Scraper</h2>
+            <p>Advanced scraping engine that rotates proxies and user-agents to avoid detection.</p>
+            <div class="tech-stack">
+                <span>Selenium</span> <span>Rotating Proxies</span>
+            </div>
+            <a href="/projects/scraper" class="btn">View details</a>
+        </article>
+
+        <!-- Project 3: Monitoring Server -->
+        <article class="project-card">
+            <h2>Server Monitoring Dashboard</h2>
+            <p>Complete monitoring solution for server health, CPU, and RAM usage.</p>
+            <div class="tech-stack">
+                <span>Grafana</span> <span>Prometheus</span>
+            </div>
+            <a href="/projects/monitor" class="btn">View Dashboard</a>
+        </article>
+
+        <!-- Project 4: Telegram Robot -->
+        <article class="project-card">
+            <h2>Telegram File Management Bot</h2>
+            <p>A bot to manage files and download content efficiently.</p>
+            <div class="tech-stack">
+                <span>Aiogram</span> <span>Python</span>
+            </div>
+            <a href="/projects/bot" class="btn">Start Bot</a>
+        </article>
+
+        <!-- Project 5: NASA APOD -->
+        <article class="project-card">
+            <h2>NASA Daily Picture</h2>
+            <p>Astronomy Picture of the Day from NASA API.</p>
+            <div class="tech-stack">
+                <span>API Integration</span> <span>Planetary</span>
+            </div>
+            <a href="/projects/nasa" class="btn">View Cosmos</a>
+        </article>
+
+        <!-- NASA APOD Section -->
+        <section class="nasa-apod"
+            style="grid-column: 1 / -1; margin-top: 20px; background: var(--card-bg); border: 1px solid #ddd; border-radius: 8px; padding: 20px;">
+            <h2 style="text-align: center; margin-bottom: 20px;">NASA Astronomy Picture of the Day</h2>
+            <div id="nasa-content"
+                style="text-align: center; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <p>Loading the cosmos...</p>
+            </div>
+        </section>
+
+        <!-- Other Github Projects -->
+        <section class="github-projects" style="grid-column: 1 / -1; margin-top: 20px;">
+            <h2 style="text-align: center; margin-bottom: 20px;">Other Github Projects</h2>
+            <div class="projects-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+
+                <article class="project-card">
+                    <h3>AI Chatbot</h3>
+                    <p>Artificial Intelligence Chatbot Interface.</p>
+                    <a href="https://amirnaderi1997.github.io/github-ai-chatbot/" class="btn" target="_blank">View
+                        Live</a>
+                </article>
+
+                <article class="project-card">
+                    <h3>Wikipedia Clone</h3>
+                    <p>A redesign of the Wikipedia interface.</p>
+                    <a href="https://amirnaderi1997.github.io/wikipedia/" class="btn" target="_blank">View Live</a>
+                </article>
+
+                <article class="project-card">
+                    <h3>Weather App</h3>
+                    <p>Real-time weather forecast application.</p>
+                    <a href="https://amirnaderi1997.github.io/weather" class="btn" target="_blank">View Live</a>
+                </article>
+
+                <article class="project-card">
+                    <h3>IMDB Clone</h3>
+                    <p>Movie database and rating interface.</p>
+                    <a href="https://amirnaderi1997.github.io/imdb" class="btn" target="_blank">View Live</a>
+                </article>
+
+            </div>
+        </section>
+    </div>
+</section>
+
+<style>
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .project-card {
+        background: var(--card-bg);
+        border: 1px solid #ddd;
+        padding: 1.5rem;
+        border-radius: 8px;
+        transition: transform 0.2s;
+    }
+
+    .dark-mode .project-card {
+        border-color: #444;
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .tech-stack {
+        margin: 10px 0;
+    }
+
+    .tech-stack span {
+        background: var(--nav-bg);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        margin-right: 5px;
+    }
+
+    .btn {
+        display: inline-block;
+        margin-top: 10px;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const container = document.getElementById('nasa-content');
+        try {
+            const response = await fetch('/api/nasa/apod');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const data = await response.json();
+
+            let mediaHtml = '';
+            if (data.media_type === 'image') {
+                mediaHtml = `<img src="${data.url}" alt="${data.title}" style="max-width: 100%; max-height: 600px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">`;
+            } else if (data.media_type === 'video') {
+                mediaHtml = `<iframe src="${data.url}" frameborder="0" allowfullscreen style="width: 100%; max-width: 800px; aspect-ratio: 16/9; border-radius: 8px;"></iframe>`;
+            }
+
+            container.innerHTML = `
+                <h3 style="margin-bottom: 10px;">${data.title}</h3>
+                <p style="color: var(--text-color); opacity: 0.8; margin-bottom: 20px;">${data.date}</p>
+                <div style="margin-bottom: 20px; width: 100%; display: flex; justify-content: center;">
+                    ${mediaHtml}
+                </div>
+                <p style="max-width: 800px; margin: 0 auto; text-align: justify; line-height: 1.6;">${data.explanation}</p>
+            `;
+        } catch (e) {
+            console.error(e);
+            container.innerHTML = `<p style="color: red;">Failed to load NASA picture. Please try again later.</p>`;
+        }
+    });
+</script>
+{% endblock %}

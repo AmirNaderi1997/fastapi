@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="monitor-dashboard">
+    <h1>Server Health Monitor</h1>
+    <p>Real-time system metrics (Updates every 2s)</p>
+
+    <div class="metrics-grid">
+        <!-- CPU Gauge -->
+        <div class="metric-card">
+            <h2>CPU Load</h2>
+            <div class="gauge-container">
+                <div class="gauge-bg"></div>
+                <div class="gauge-fill" id="cpu-fill"></div>
+                <div class="gauge-cover">
+                    <span id="cpu-val">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAM Gauge -->
+        <div class="metric-card">
+            <h2>Memory Usage</h2>
+            <div class="gauge-container">
+                <div class="gauge-bg"></div>
+                <div class="gauge-fill" id="ram-fill"></div>
+                <div class="gauge-cover">
+                    <span id="ram-val">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disk Gauge -->
+        <div class="metric-card">
+            <h2>Disk Usage</h2>
+            <div class="gauge-container">
+                <div class="gauge-bg"></div>
+                <div class="gauge-fill" id="disk-fill"></div>
+                <div class="gauge-cover">
+                    <span id="disk-val">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="uptime-box">
+        <h3>System Uptime</h3>
+        <p id="uptime-val">Loading...</p>
+    </div>
+
+</section>
+
+<style>
+    .monitor-dashboard {
+        text-align: center;
+    }
+
+    .metrics-grid {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-top: 30px;
+    }
+
+    .metric-card {
+        background: var(--card-bg);
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 10px;
+        width: 200px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark-mode .metric-card {
+        border-color: #444;
+    }
+
+    /* Simple CSS Gauge */
+    .gauge-container {
+        position: relative;
+        width: 150px;
+        height: 75px;
+        /* Half circle */
+        margin: 20px auto 0;
+        overflow: hidden;
+    }
+
+    .gauge-bg,
+    .gauge-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 20px solid #eee;
+        box-sizing: border-box;
+    }
+
+    .dark-mode .gauge-bg {
+        border-color: #333;
+    }
+
+    .gauge-fill {
+        border-color: transparent;
+        border-top-color: var(--primary-color);
+        transform: rotate(0deg);
+        /* Start at 0% which corresponds to -180deg visual if we rotate container, but here we clip */
+        /* Simplification: using conic-gradient is easier for full gauges, but for semi-circle CSS rotation is tricky without SVG.
+           Let's use a simpler approach: Conic Gradient on a localized div */
+        display: none;
+        /* Switching strategy below */
+    }
+
+    /* Better CSS Gauge approach using Conic Gradient */
+    .gauge-container {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: conic-gradient(var(--primary-color) 0%, #eee 0%);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dark-mode .gauge-container {
+        background: conic-gradient(var(--primary-color) 0%, #333 0%);
+    }
+
+    .gauge-cover {
+        width: 110px;
+        height: 110px;
+        background: var(--card-bg);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .uptime-box {
+        margin-top: 40px;
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+    }
+</style>
+
+<script>
+    function updateGauge(id, percent) {
+        const gauge = document.getElementById(id + '-fill').parentElement; // Actually targeting container
+        const val = document.getElementById(id + '-val');
+
+        val.innerText = Math.round(percent) + '%';
+
+        // Update Conic Gradient
+        // We want a full circle gauge for simplicity now based on the styling above
+        const color = getComputedStyle(document.body).getPropertyValue('--primary-color').trim();
+        const emptyColor = document.body.classList.contains('dark-mode') ? '#333' : '#eee';
+
+        gauge.style.background = `conic-gradient(${color} ${percent}%, ${emptyColor} ${percent}%)`;
+    }
+
+    function formatUptime(seconds) {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = Math.floor(seconds % 60);
+        return `${h}h ${m}m ${s}s`;
+    }
+
+    async function fetchStats() {
+        try {
+            const res = await fetch('/api/monitor/stats');
+            if (!res.ok) throw new Error("Failed fetch");
+            const data = await res.json();
+
+            updateGauge('cpu', data.cpu_percent);
+            updateGauge('ram', data.memory_percent);
+            updateGauge('disk', data.disk_percent);
+            document.getElementById('uptime-val').innerText = formatUptime(data.uptime_seconds);
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    setInterval(fetchStats, 2000);
+    fetchStats();
+</script>
+{% endblock %}

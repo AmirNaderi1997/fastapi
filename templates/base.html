@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - Portfolio</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="theme-1"> <!-- Default Theme -->
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">MyPortfolio</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/projects">Projects</a></li>
+                <li><a href="/contact">Contact</a></li>
+                {% if user %}
+                <li><a href="/auth/logout">Logout ({{ user }})</a></li>
+                {% else %}
+                <li><a href="/auth/login">Login</a></li>
+                {% endif %}
+            </ul>
+            <div class="nav-extras">
+                <div id="tehran-clock" class="clock">--:--:--</div>
+                <div class="theme-switcher">
+                    <button onclick="setTheme('theme-1')">T1</button>
+                    <button onclick="setTheme('theme-2')">T2</button>
+                    <button onclick="setTheme('theme-3')">T3</button>
+                    <button onclick="toggleDarkMode()">🌙</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 My Portfolio. All rights reserved.</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

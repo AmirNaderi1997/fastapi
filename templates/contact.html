@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="contact-header">
+    <h1>Contact Me</h1>
+    <div class="contact-actions">
+        <a href="mailto:amirnaderi1997420@gmail.com" class="action-btn email-btn">Send Email (Gmail)</a>
+        <a href="sms:+989134266895" class="action-btn sms-btn">Send SMS</a>
+    </div>
+</section>
+
+<section class="location-section">
+    <h2>My Location</h2>
+    <div class="map-placeholder">
+        <p>📍 Isfahan / IRAN</p>
+        <!-- In a real scenario, embed Google Maps iframe here -->
+    </div>
+</section>
+
+<section class="comments-section">
+    <h2>Leave a Message</h2>
+
+    <!-- Simple Status Check Simulation -->
+    <div class="status-box">
+        <p>Status: <span class="status-indicator online">Online</span> (Replied to last message 5m ago)</p>
+    </div>
+
+    <!-- Comment Form -->
+    <form id="comment-form" onsubmit="submitComment(event)">
+        <div class="form-group">
+            <label for="username">Name:</label>
+            <input type="text" id="username" required>
+        </div>
+        <div class="form-group">
+            <label for="content">Message:</label>
+            <textarea id="content" required></textarea>
+        </div>
+
+        <!-- Simple Math Captcha -->
+        <div class="form-group captcha-group">
+            <label id="captcha-label">What is 5 + 3?</label>
+            <input type="number" id="captcha-input" required>
+        </div>
+
+        <button type="submit">Send Message</button>
+    </form>
+
+    <div id="comments-list">
+        <h3>Recent Messages</h3>
+        <!-- Comments will be loaded here via JS -->
+    </div>
+</section>
+
+<style>
+    .contact-actions {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .action-btn {
+        padding: 15px 30px;
+        border-radius: 8px;
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .email-btn {
+        background-color: #ea4335;
+    }
+
+    .sms-btn {
+        background-color: #34b7f1;
+    }
+
+    .map-placeholder {
+        background: #eee;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #555;
+        font-size: 1.2rem;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    .status-indicator {
+        color: green;
+        font-weight: bold;
+    }
+</style>
+
+<script>
+    // Simple Client Side Captcha
+    let num1 = Math.floor(Math.random() * 10);
+    let num2 = Math.floor(Math.random() * 10);
+    let sum = num1 + num2;
+    document.getElementById('captcha-label').innerText = `What is ${num1} + ${num2}?`;
+
+    async function submitComment(event) {
+        event.preventDefault();
+        const captchaInput = parseInt(document.getElementById('captcha-input').value);
+
+        if (captchaInput !== sum) {
+            alert("Incorrect Captcha!");
+            return;
+        }
+
+        const username = document.getElementById('username').value;
+        const content = document.getElementById('content').value;
+
+        // Mock User ID for demo
+        const body = {
+            username: username,
+            content: content,
+            user_id: 1,
+            status: "approved"
+        };
+
+        try {
+            const response = await fetch('/comments/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (response.ok) {
+                alert("Message Sent!");
+                loadComments();
+                document.getElementById('comment-form').reset();
+            } else {
+                alert("Error sending message");
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function loadComments() {
+        const res = await fetch('/comments/');
+        const comments = await res.json();
+        const container = document.getElementById('comments-list');
+        container.innerHTML = '<h3>Recent Messages</h3>';
+        comments.forEach(c => {
+            const p = document.createElement('div');
+            p.className = 'comment-item';
+            p.innerHTML = `<strong>${c.username}</strong>: ${c.content} <small>(${new Date(c.created_at).toLocaleDateString()})</small>`;
+            p.style.padding = "10px";
+            p.style.borderBottom = "1px solid #eee";
+            container.appendChild(p);
+        });
+    }
+
+    loadComments();
+</script>
+{% endblock %}

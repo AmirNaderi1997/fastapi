@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="scraper-dashboard">
+    <h1>Intelligent Anti-ban Scraper</h1>
+    <p>Advanced scraping engine with automatic proxy rotation and fingerprint evasion.</p>
+
+    <div class="control-panel">
+        <input type="url" id="target-url" placeholder="https://example.com" value="https://example.com">
+        <button onclick="startScraper()" id="scrape-btn">Start Extraction</button>
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="title">scraper_engine.exe</span>
+        </div>
+        <div class="terminal-content" id="terminal-output">
+            <div class="line"><span class="prompt">></span> System Ready. Waiting for target...</div>
+        </div>
+    </div>
+
+    <div id="result-panel" class="result-panel" style="display: none;">
+        <h3>Extraction Results</h3>
+        <div class="result-grid">
+            <div class="result-item">
+                <span class="label">Status:</span>
+                <span id="res-status" class="value">200 OK</span>
+            </div>
+            <div class="result-item">
+                <span class="label">Page Title:</span>
+                <span id="res-title" class="value">Example Domain</span>
+            </div>
+        </div>
+        <details>
+            <summary>View Headers</summary>
+            <pre id="res-headers"></pre>
+        </details>
+    </div>
+</section>
+
+<style>
+    .scraper-dashboard {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .control-panel {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    #target-url {
+        flex: 1;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-family: monospace;
+    }
+
+    #scrape-btn {
+        background-color: #28a745;
+        padding: 10px 20px;
+    }
+
+    /* Terminal Styles */
+    .terminal-window {
+        background-color: #1e1e1e;
+        border-radius: 6px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        margin-bottom: 20px;
+        font-family: 'Courier New', Courier, monospace;
+    }
+
+    .terminal-header {
+        background-color: #333;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .red {
+        background-color: #ff5f56;
+    }
+
+    .yellow {
+        background-color: #ffbd2e;
+    }
+
+    .green {
+        background-color: #27c93f;
+    }
+
+    .title {
+        margin-left: 10px;
+        color: #aaa;
+        font-size: 0.8rem;
+    }
+
+    .terminal-content {
+        padding: 15px;
+        color: #0f0;
+        height: 300px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+    }
+
+    .line {
+        margin-bottom: 5px;
+    }
+
+    .prompt {
+        color: #aaa;
+        margin-right: 5px;
+    }
+
+    /* Result Panel */
+    .result-panel {
+        background: var(--card-bg);
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .dark-mode .result-panel {
+        border-color: #444;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .result-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .label {
+        font-size: 0.8rem;
+        color: var(--secondary-color);
+    }
+
+    .value {
+        font-weight: bold;
+    }
+
+    summary {
+        cursor: pointer;
+        color: var(--primary-color);
+    }
+
+    pre {
+        background: #eee;
+        padding: 10px;
+        border-radius: 4px;
+        overflow-x: auto;
+        color: #333;
+    }
+
+    .dark-mode pre {
+        background: #333;
+        color: #ccc;
+    }
+</style>
+
+<script>
+    async function startScraper() {
+        const url = document.getElementById('target-url').value;
+        if (!url) return;
+
+        const terminal = document.getElementById('terminal-output');
+        const resPanel = document.getElementById('result-panel');
+        const btn = document.getElementById('scrape-btn');
+
+        btn.disabled = true;
+        btn.innerText = "Running...";
+        resPanel.style.display = 'none';
+        terminal.innerHTML = "";
+
+        // Initial feedback
+        log("System initialized.");
+        log(`Queuing job for target: ${url}`);
+
+        try {
+            const response = await fetch('/api/scraper/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            });
+
+            if (!response.ok) throw new Error("Scrape failed / timeout");
+
+            const data = await response.json();
+
+            // Replay logs with delay for effect
+            for (const msg of data.logs) {
+                log(msg);
+                await new Promise(r => setTimeout(r, 400)); // 400ms delay per log line
+            }
+
+            // Show results
+            document.getElementById('res-status').innerText = `${data.status} ${data.status === 200 ? 'OK' : ''}`;
+            document.getElementById('res-title').innerText = data.title;
+            document.getElementById('res-headers').innerText = JSON.stringify(data.headers, null, 2);
+            resPanel.style.display = 'block';
+
+            log("Job failed... just kidding. Job Complete.", "white");
+
+        } catch (e) {
+            log(`ERROR: ${e.message}`, "red");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Start Extraction";
+        }
+    }
+
+    function log(text, color = "#0f0") {
+        const terminal = document.getElementById('terminal-output');
+        const div = document.createElement('div');
+        div.className = 'line';
+        div.style.color = color;
+        div.innerHTML = `<span class="prompt">></span> ${text}`;
+        terminal.appendChild(div);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+jinja2
+sqlmodel
+python-multipart
+passlib[bcrypt]
+itsdangerous
+httpx
+psutil
+aiogram
+gunicorn
