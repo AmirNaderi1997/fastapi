@@ -34,6 +34,11 @@
                 <span id="res-title" class="value">Example Domain</span>
             </div>
         </div>
+
+        <h4 style="margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Extracted
+            Content</h4>
+        <div id="res-content" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;"></div>
+
         <details>
             <summary>View Headers</summary>
             <pre id="res-headers"></pre>
@@ -175,6 +180,35 @@
         background: #333;
         color: #ccc;
     }
+
+    .extracted-item {
+        background: rgba(0, 0, 0, 0.05);
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        border-left: 3px solid var(--primary-color);
+    }
+
+    .dark-mode .extracted-item {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .item-title a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .item-title a:hover {
+        text-decoration: underline;
+        color: var(--primary-color);
+    }
+
+    .item-desc {
+        font-size: 0.8rem;
+        color: #888;
+        margin-top: 4px;
+    }
 </style>
 
 <script>
@@ -216,6 +250,24 @@
             document.getElementById('res-status').innerText = `${data.status} ${data.status === 200 ? 'OK' : ''}`;
             document.getElementById('res-title').innerText = data.title;
             document.getElementById('res-headers').innerText = JSON.stringify(data.headers, null, 2);
+
+            const contentDiv = document.getElementById('res-content');
+            contentDiv.innerHTML = '';
+
+            if (data.data && data.data.length > 0) {
+                data.data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'extracted-item';
+                    div.innerHTML = `
+                        <div class="item-title"><a href="${item.link}" target="_blank">${item.title}</a></div>
+                        <div class="item-desc">${item.description}</div>
+                    `;
+                    contentDiv.appendChild(div);
+                });
+            } else {
+                contentDiv.innerHTML = '<div style="color: #aaa; font-style: italic;">No specific content extracted.</div>';
+            }
+
             resPanel.style.display = 'block';
 
             log("Job failed... just kidding. Job Complete.", "white");

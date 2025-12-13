@@ -7,5 +7,7 @@ passlib[bcrypt]
 itsdangerous
 httpx
 psutil
-aiogram
 gunicorn
+beautifulsoup4
+yt-dlp
+deep-translator

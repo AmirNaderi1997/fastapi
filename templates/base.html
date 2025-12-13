@@ -18,11 +18,6 @@
                 <li><a href="/">Home</a></li>
                 <li><a href="/projects">Projects</a></li>
                 <li><a href="/contact">Contact</a></li>
-                {% if user %}
-                <li><a href="/auth/logout">Logout ({{ user }})</a></li>
-                {% else %}
-                <li><a href="/auth/login">Login</a></li>
-                {% endif %}
             </ul>
             <div class="nav-extras">
                 <div id="tehran-clock" class="clock">--:--:--</div>

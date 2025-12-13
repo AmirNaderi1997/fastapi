@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="game-section">
+    <h1>Multiplayer 2048</h1>
+    <p>Collaborate with others in real-time. Use Arrow Keys or WASD to move!</p>
+
+    <div id="game-container">
+        <div id="grid">
+            <!-- Tiles will be generated here -->
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="resetGame()" class="btn">Reset Game (for everyone)</button>
+    </div>
+
+    <div id="status">Connecting...</div>
+</section>
+
+<style>
+    .game-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 50px 20px;
+        min-height: 80vh;
+    }
+
+    #game-container {
+        margin: 30px 0;
+        padding: 20px;
+        background: #bbada0;
+        border-radius: 6px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    #grid {
+        display: grid;
+        grid-template-columns: repeat(4, 90px);
+        grid-template-rows: repeat(4, 90px);
+        gap: 12px;
+    }
+
+    .tile {
+        width: 90px;
+        height: 90px;
+        background: #cdc1b4;
+        color: #776e65;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        border-radius: 4px;
+        user-select: none;
+        transition: transform 0.1s ease-in-out;
+    }
+
+    /* 2048 Colors */
+    .tile[data-val="0"] {
+        background: #cdc1b4;
+        opacity: 0.5;
+    }
+
+    .tile[data-val="2"] {
+        background: #eee4da;
+    }
+
+    .tile[data-val="4"] {
+        background: #ede0c8;
+    }
+
+    .tile[data-val="8"] {
+        background: #f2b179;
+        color: #f9f6f2;
+    }
+
+    .tile[data-val="16"] {
+        background: #f59563;
+        color: #f9f6f2;
+    }
+
+    .tile[data-val="32"] {
+        background: #f67c5f;
+        color: #f9f6f2;
+    }
+
+    .tile[data-val="64"] {
+        background: #f65e3b;
+        color: #f9f6f2;
+    }
+
+    .tile[data-val="128"] {
+        background: #edcf72;
+        color: #f9f6f2;
+        font-size: 2rem;
+    }
+
+    .tile[data-val="256"] {
+        background: #edcc61;
+        color: #f9f6f2;
+        font-size: 2rem;
+    }
+
+    .tile[data-val="512"] {
+        background: #edc850;
+        color: #f9f6f2;
+        font-size: 2rem;
+    }
+
+    .tile[data-val="1024"] {
+        background: #edc53f;
+        color: #f9f6f2;
+        font-size: 1.5rem;
+    }
+
+    .tile[data-val="2048"] {
+        background: #edc22e;
+        color: #f9f6f2;
+        font-size: 1.5rem;
+    }
+
+    @media (max-width: 500px) {
+        #grid {
+            grid-template-columns: repeat(4, 65px);
+            grid-template-rows: repeat(4, 65px);
+            gap: 10px;
+        }
+
+        .tile {
+            width: 65px;
+            height: 65px;
+            font-size: 1.5rem;
+        }
+    }
+
+    #status {
+        margin-top: 20px;
+        font-style: italic;
+        opacity: 0.8;
+    }
+
+    .controls {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const grid = document.getElementById('grid');
+    const statusDiv = document.getElementById('status');
+    let ws;
+    const clientId = Date.now();
+
+    function connect() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${protocol}//${window.location.host}/ws/game/${clientId}`);
+
+        ws.onopen = () => {
+            statusDiv.textContent = 'Connected! Use Arrow Keys to move.';
+            statusDiv.style.color = '#00FF94';
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'state') {
+                renderBoard(data.board);
+            }
+        };
+
+        ws.onclose = () => {
+            statusDiv.textContent = 'Disconnected. Reconnecting...';
+            statusDiv.style.color = 'red';
+            setTimeout(connect, 3000);
+        };
+    }
+
+    function renderBoard(board) {
+        grid.innerHTML = '';
+        // Board is 4x4 array (2D)
+        for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+                const value = board[r][c];
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.setAttribute('data-val', value);
+                tile.textContent = value === 0 ? '' : value;
+                grid.appendChild(tile);
+            }
+        }
+    }
+
+    function sendMove(direction) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'move', direction: direction }));
+        }
+    }
+
+    function resetGame() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'reset' }));
+        }
+    }
+
+    // Keyboard Controls
+    document.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'w', 'W'].includes(e.key)) {
+            sendMove('up');
+            e.preventDefault();
+        } else if (['ArrowDown', 's', 'S'].includes(e.key)) {
+            sendMove('down');
+            e.preventDefault();
+        } else if (['ArrowLeft', 'a', 'A'].includes(e.key)) {
+            sendMove('left');
+            e.preventDefault();
+        } else if (['ArrowRight', 'd', 'D'].includes(e.key)) {
+            sendMove('right');
+            e.preventDefault();
+        }
+    });
+
+    // Touch Support (Simple swipe)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+    });
+
+    document.addEventListener('touchend', e => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const touchEndY = e.changedTouches[0].screenY;
+        handleSwipe(touchStartX, touchStartY, touchEndX, touchEndY);
+    });
+
+    function handleSwipe(sx, sy, ex, ey) {
+        const dx = ex - sx;
+        const dy = ey - sy;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+            if (Math.abs(dx) > 30) { // Threshold
+                sendMove(dx > 0 ? 'right' : 'left');
+            }
+        } else {
+            if (Math.abs(dy) > 30) {
+                sendMove(dy > 0 ? 'down' : 'up');
+            }
+        }
+    }
+
+    connect();
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="downloader-section">
+    <h1>YouTube Downloader</h1>
+    <p>Enter a YouTube link below to convert and download the video directly.</p>
+
+    <!-- Downloader Panel -->
+    <div class="downloader-panel">
+        <div class="input-group">
+            <input type="text" id="video-url" placeholder="Paste YouTube link here (e.g., https://youtu.be/...)" />
+            <button id="download-btn" onclick="startDownload()">Download Video</button>
+        </div>
+
+        <div id="error-msg" style="color: #ff6b6b; margin-top: 10px; display: none;"></div>
+
+        <div class="loader" id="loader" style="display: none;">
+            <div class="spinner"></div>
+            <span>Downloading and processing video... This may take a few seconds.</span>
+        </div>
+    </div>
+
+    <!-- Result Area -->
+    <div id="download-result" style="display: none;">
+        <h3>Download Ready!</h3>
+        <div class="result-card">
+            <div class="result-info">
+                <span id="video-title" class="video-title">Video Title</span>
+                <span class="success-badge">MP4</span>
+            </div>
+            <a id="download-link" href="#" class="btn-download" download>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Save File
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .downloader-section {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 50px 20px;
+        min-height: 80vh;
+    }
+
+    .downloader-panel {
+        background: var(--card-bg);
+        border: 1px solid #ddd;
+        padding: 30px;
+        border-radius: 12px;
+        margin-top: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .dark-mode .downloader-panel {
+        border-color: #444;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    #video-url {
+        flex: 1;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        background: var(--bg-color);
+        color: var(--text-color);
+        min-width: 250px;
+    }
+
+    #download-btn {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    #download-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    #download-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Result Result */
+    #download-result {
+        margin-top: 30px;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .result-card {
+        background: rgba(40, 167, 69, 0.1);
+        border: 1px solid #28a745;
+        padding: 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .video-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .btn-download {
+        background: #28a745;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: bold;
+    }
+
+    .loader {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--secondary-color);
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #ddd;
+        border-top-color: var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    async function startDownload() {
+        const urlInput = document.getElementById('video-url');
+        const btn = document.getElementById('download-btn');
+        const errorMsg = document.getElementById('error-msg');
+        const resultArea = document.getElementById('download-result');
+        const loader = document.getElementById('loader');
+        const url = urlInput.value.trim();
+
+        if (!url) return;
+
+        // Reset UI
+        btn.disabled = true;
+        errorMsg.style.display = 'none';
+        resultArea.style.display = 'none';
+        loader.style.display = 'flex';
+
+        try {
+            const response = await fetch('/api/downloader/process', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('video-title').innerText = data.title;
+                document.getElementById('download-link').href = data.download_url;
+                resultArea.style.display = 'block';
+            } else {
+                throw new Error(data.detail || "Download failed");
+            }
+        } catch (e) {
+            errorMsg.innerText = e.message;
+            errorMsg.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            loader.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

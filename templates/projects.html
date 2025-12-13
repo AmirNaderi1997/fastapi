@@ -34,33 +34,90 @@
             <a href="/projects/monitor" class="btn">View Dashboard</a>
         </article>
 
-        <!-- Project 4: Telegram Robot -->
+        <!-- Project 4: YouTube Downloader -->
         <article class="project-card">
-            <h2>Telegram File Management Bot</h2>
-            <p>A bot to manage files and download content efficiently.</p>
+            <h2>YouTube Downloader</h2>
+            <p>Web-based YouTube video downloader using yt-dlp.</p>
             <div class="tech-stack">
-                <span>Aiogram</span> <span>Python</span>
+                <span>FastAPI</span> <span>yt-dlp</span>
             </div>
-            <a href="/projects/bot" class="btn">Start Bot</a>
+            <a href="/projects/downloader" class="btn">Download Videos</a>
         </article>
 
-        <!-- Project 5: NASA APOD -->
+        <!-- Project 6: Multiplayer 2048 -->
         <article class="project-card">
-            <h2>NASA Daily Picture</h2>
-            <p>Astronomy Picture of the Day from NASA API.</p>
+            <h2>Multiplayer 2048</h2>
+            <p>Collaborative real-time 2048 game using WebSockets. Play together!</p>
             <div class="tech-stack">
-                <span>API Integration</span> <span>Planetary</span>
+                <span>FastAPI</span> <span>WebSockets</span> <span>Logic</span>
             </div>
-            <a href="/projects/nasa" class="btn">View Cosmos</a>
+            <a href="/projects/game" class="btn">Play Now</a>
         </article>
 
-        <!-- NASA APOD Section -->
-        <section class="nasa-apod"
-            style="grid-column: 1 / -1; margin-top: 20px; background: var(--card-bg); border: 1px solid #ddd; border-radius: 8px; padding: 20px;">
-            <h2 style="text-align: center; margin-bottom: 20px;">NASA Astronomy Picture of the Day</h2>
-            <div id="nasa-content"
-                style="text-align: center; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <p>Loading the cosmos...</p>
+
+        <!-- NASA APOD Section (Full Width) -->
+        <section class="nasa-section" style="grid-column: 1 / -1; margin-top: 30px;">
+            <div class="content-card">
+                <h2>NASA Astronomy Picture of the Day</h2>
+
+                <div id="nasa-loading" class="loading-state">
+                    <div class="nasa-spinner"></div>
+                    <p>Contacting the cosmos...</p>
+                </div>
+
+                <div id="nasa-content" style="display: none;">
+                    <div class="image-container" id="nasa-media-container">
+                        <!-- Image or Iframe injected here -->
+                    </div>
+
+                    <div class="descriptions">
+                        <div class="desc-box en">
+                            <h3>English Explanation</h3>
+                            <p id="nasa-desc-en"></p>
+                        </div>
+
+                        <div class="desc-box fa" dir="rtl">
+                            <h3>توضیحات فارسی</h3>
+                            <p id="nasa-desc-fa"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nasa-error-msg" class="error-msg"
+                    style="display: none; padding: 20px; text-align: center; color: red;"></div>
+            </div>
+        </section>
+
+        <!-- NatGeo Section (Full Width) -->
+        <section class="natgeo-section" style="grid-column: 1 / -1; margin-top: 30px;">
+            <div class="content-card">
+                <h2>National Geographic Picture of the Day</h2>
+
+                <div id="loading" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Fetching today's masterpiece...</p>
+                </div>
+
+                <div id="content" style="display: none;">
+                    <div class="image-container">
+                        <img id="photo-img" src="" alt="NatGeo Photo" />
+                    </div>
+
+                    <div class="descriptions">
+                        <div class="desc-box en">
+                            <h3>English Explanation</h3>
+                            <p id="desc-en"></p>
+                        </div>
+
+                        <div class="desc-box fa" dir="rtl">
+                            <h3>توضیحات فارسی</h3>
+                            <p id="desc-fa"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error-msg" class="error-msg"
+                    style="display: none; padding: 20px; text-align: center; color: red;"></div>
             </div>
         </section>
 
@@ -143,39 +200,171 @@
         text-decoration: none;
         font-weight: bold;
     }
+
+    /* NatGeo Styles */
+    .natgeo-section .content-card,
+    .nasa-section .content-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+    }
+
+    .dark-mode .natgeo-section .content-card,
+    .dark-mode .nasa-section .content-card {
+        border-color: #444;
+    }
+
+    .natgeo-section h2 {
+        background: #ffcc00;
+        color: #000;
+        margin: 0;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.5rem;
+    }
+
+    .nasa-section h2 {
+        background: #0b3d91;
+        /* NASA Blue */
+        color: white;
+        margin: 0;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.5rem;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 40px;
+    }
+
+    .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid #ddd;
+        border-top-color: #ffcc00;
+        border-radius: 50%;
+        margin: 0 auto 10px;
+        animation: spin 1s linear infinite;
+    }
+
+    .nasa-spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid #ddd;
+        border-top-color: #0b3d91;
+        border-radius: 50%;
+        margin: 0 auto 10px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .image-container {
+        background: #000;
+        text-align: center;
+    }
+
+    .image-container img {
+        max-width: 100%;
+        max-height: 500px;
+    }
+
+    .descriptions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 768px) {
+        .descriptions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .desc-box {
+        padding: 20px;
+    }
+
+    .desc-box.en {
+        border-right: 1px solid #ddd;
+    }
+
+    .dark-mode .desc-box.en {
+        border-color: #444;
+    }
+
+    .desc-box.fa {
+        background: rgba(255, 204, 0, 0.05);
+    }
+
+    .desc-box h3 {
+        margin-top: 0;
+        color: var(--primary-color);
+        font-size: 1.1rem;
+    }
+
+    .desc-box p {
+        line-height: 1.6;
+        opacity: 0.9;
+    }
 </style>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-        const container = document.getElementById('nasa-content');
+    async function loadNatGeo() {
         try {
-            const response = await fetch('/api/nasa/apod');
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const data = await response.json();
+            const res = await fetch('/api/natgeo/today');
+            if (!res.ok) throw new Error("Failed to load");
+            const data = await res.json();
 
-            let mediaHtml = '';
-            if (data.media_type === 'image') {
-                mediaHtml = `<img src="${data.url}" alt="${data.title}" style="max-width: 100%; max-height: 600px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">`;
-            } else if (data.media_type === 'video') {
-                mediaHtml = `<iframe src="${data.url}" frameborder="0" allowfullscreen style="width: 100%; max-width: 800px; aspect-ratio: 16/9; border-radius: 8px;"></iframe>`;
-            }
+            document.getElementById('photo-img').src = data.image_url;
+            document.getElementById('photo-img').alt = data.title;
+            document.getElementById('desc-en').innerText = data.description_en;
+            document.getElementById('desc-fa').innerText = data.description_fa;
 
-            container.innerHTML = `
-                <h3 style="margin-bottom: 10px;">${data.title}</h3>
-                <p style="color: var(--text-color); opacity: 0.8; margin-bottom: 20px;">${data.date}</p>
-                <div style="margin-bottom: 20px; width: 100%; display: flex; justify-content: center;">
-                    ${mediaHtml}
-                </div>
-                <p style="max-width: 800px; margin: 0 auto; text-align: justify; line-height: 1.6;">${data.explanation}</p>
-            `;
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
         } catch (e) {
-            console.error(e);
-            container.innerHTML = `<p style="color: red;">Failed to load NASA picture. Please try again later.</p>`;
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error-msg').innerText = "Unable to load today's photo.";
+            document.getElementById('error-msg').style.display = 'block';
         }
+    }
+
+    async function loadNasa() {
+        try {
+            const res = await fetch('/api/nasa/today');
+            if (!res.ok) throw new Error("Failed to load");
+            const data = await res.json();
+
+            const container = document.getElementById('nasa-media-container');
+            if (data.media_type === 'image') {
+                container.innerHTML = `<img src="${data.url}" alt="${data.title}" style="max-width: 100%; max-height: 500px;">`;
+            } else if (data.media_type === 'video') {
+                container.innerHTML = `<iframe src="${data.url}" frameborder="0" allowfullscreen style="width: 100%; height: 400px; aspect-ratio: 16/9;"></iframe>`;
+            }
+
+            document.getElementById('nasa-desc-en').innerText = data.explanation_en;
+            document.getElementById('nasa-desc-fa').innerText = data.explanation_fa;
+
+            document.getElementById('nasa-loading').style.display = 'none';
+            document.getElementById('nasa-content').style.display = 'block';
+        } catch (e) {
+            document.getElementById('nasa-loading').style.display = 'none';
+            document.getElementById('nasa-error-msg').innerText = "Unable to load NASA APOD.";
+            document.getElementById('nasa-error-msg').style.display = 'block';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadNatGeo();
+        loadNasa();
     });
 </script>
 {% endblock %}
